@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Mental Wellness Dashboard</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnQeE2HlJ/L4f6Pz9Sj5j5j5a" crossorigin="anonymous">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5r7P07iP1qG0c0U4g1+z01qB5yF5kF5f5j5j5j5j5j5j5j5j5j5j5j5j5j5j" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Color variables for Light and Dark mode */
+        :root {
+            --bg-body: #F1F8E9;
+            --bg-surface: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --text-primary: #2E7D32;
+            --text-secondary: #5a5a5a;
+            --text-card-heading: #2E7D32;
+            --text-card-subheading: #5a5a5a;
+            --border-color: #e0e0e0;
+            --primary-color: #4CAF50;
+            --primary-hover: #388E3C;
+            --secondary-color: #8BC34A;
+            --accent-color: #FFC107;
+            --sidebar-width: 280px;
+        }
+
+        .dark-mode {
+            --bg-body: #121212;
+            --bg-surface: #1E1E1E;
+            --bg-card: #2c2c2c;
+            --text-primary: #E0E0E0;
+            --text-secondary: #B0B0B0;
+            --text-card-heading: #E0E0E0;
+            --text-card-subheading: #B0B0B0;
+            --border-color: #383838;
+            --primary-color: #4CAF50;
+            --primary-hover: #388E3C;
+            --secondary-color: #8BC34A;
+            --accent-color: #FFC107;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            padding-top: 56px; /* Space for fixed navbar */
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        #sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background-color: var(--bg-surface);
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+            padding: 2rem 1.5rem;
+            transition: transform 0.3s ease;
+            transform: translateX(-100%);
+            z-index: 1050;
+        }
+        
+        #sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-header img {
+            height: 40px;
+        }
+        
+        #content {
+            transition: margin-left 0.3s ease;
+            margin-left: 0;
+            margin-top: 0px;
+        }
+
+        @media (min-width: 768px) {
+            #sidebar {
+                transform: translateX(0);
+                position: sticky;
+                top: 56px;
+                height: calc(100vh - 56px);
+            }
+            #sidebar-toggle {
+                display: none;
+            }
+            #content {
+                margin-left: var(--sidebar-width);
+            }
+            .sidebar-header .btn-close {
+                display: none;
+            }
+            .bottom-bar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 767.98px) {
+            #sidebar {
+                height: calc(100vh - 60px); /* Height will be the viewport height minus the bottom bar's height. */
+                overflow-y: auto;
+                padding-bottom: 70px; /* Add padding to account for the bottom bar */
+            }
+        }
+        
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--primary-color);
+        }
+
+        .sidebar-nav .nav-link i {
+            width: 25px;
+            margin-right: 1rem;
+        }
+
+        /* Main Content Styling */
+        .container {
+            padding-top: 2rem;
+            padding-bottom: 2rem;
+        }
+        .card {
+            background-color: var(--bg-card);
+            border: none;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.15);
+        }
+        .icon-lg {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        /* Ensure card-text and other text elements inherit colors correctly */
+        .card-body .card-text {
+            color: var(--text-card-subheading) !important;
+        }
+        .card-body .card-title {
+            color: var(--text-card-heading) !important;
+        }
+        /* Update for navbar brand color */
+        .navbar-brand {
+            color: var(--text-primary) !important;
+        }
+
+        .modal-header {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* Navbar & Bottom Bar */
+        .navbar {
+            background-color: var(--bg-surface) !important;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .navbar-brand img {
+            height: 30px;
+        }
+
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--bg-surface);
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+            z-index: 1050;
+        }
+        
+        .bottom-bar .nav-link {
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            padding: 0.5rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .bottom-bar .nav-link.active {
+            color: var(--primary-color);
+        }
+
+        /* Dark mode toggle */
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .form-check-input {
+            width: 2.5rem;
+            height: 1.25rem;
+        }
+
+        /* Hamburger Toggle Styling */
+        .hamburger-menu {
+            display: inline-block;
+            cursor: pointer;
+            width: 24px;
+            height: 20px;
+            position: relative;
+            transform: rotate(0deg);
+            transition: .5s ease-in-out;
+        }
+
+        .hamburger-menu span {
+            display: block;
+            position: absolute;
+            height: 3px;
+            width: 100%;
+            background: var(--primary-color);
+            border-radius: 9px;
+            opacity: 1;
+            left: 0;
+            transform: rotate(0deg);
+            transition: .25s ease-in-out;
+        }
+
+        .hamburger-menu span:nth-child(1) {
+            top: 0px;
+        }
+
+        .hamburger-menu span:nth-child(2) {
+            top: 8px;
+        }
+
+        .hamburger-menu span:nth-child(3) {
+            top: 16px;
+        }
+
+        .hamburger-menu.active span:nth-child(1) {
+            top: 8px;
+            transform: rotate(135deg);
+        }
+
+        .hamburger-menu.active span:nth-child(2) {
+            opacity: 0;
+            left: -60px;
+        }
+
+        .hamburger-menu.active span:nth-child(3) {
+            top: 8px;
+            transform: rotate(-135deg);
+        }
+
+        /* Chatbot specific styles */
+        #chatbot-section {
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 56px - 4rem); /* Full height minus navbar and padding */
+            background-color: var(--bg-surface);
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        #chat-window {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: 1.25rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .user-message {
+            background-color: var(--primary-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+
+        .bot-message {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+            color: var(--text-secondary);
+        }
+        
+        .chat-input-area {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-surface);
+        }
+
+        #chat-input {
+            flex-grow: 1;
+            border-radius: 1.5rem;
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        #chat-input:focus {
+            box-shadow: 0 0 0 0.25rem rgba(76, 175, 80, 0.25);
+        }
+        
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Appointments page styles */
+        #appointments-section .appointment-container {
+            background-color: var(--bg-surface);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            max-width: 700px;
+            margin: 0 auto;
+            width: 90%;
+            position: relative;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        #appointments-section .appointment-container:hover {
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        #appointments-section .appointment-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            font-weight: 800;
+        }
+        #appointments-section .form-group {
+            margin-bottom: 25px;
+        }
+        #appointments-section .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--text-secondary);
+            font-size: 1.1em;
+        }
+        #appointments-section .form-control, #appointments-section select.form-control {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 16px;
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        #appointments-section .form-control:focus, #appointments-section select.form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.25);
+            outline: none;
+        }
+        #appointments-section textarea.form-control {
+            resize: vertical;
+        }
+        #appointments-section .preferences-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        #appointments-section .preferences-group .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        #appointments-section .form-group-checkbox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        #appointments-section .form-group-checkbox input[type="checkbox"] {
+            margin-right: 12px;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+        #appointments-section .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        #appointments-section .radio-group input[type="radio"] {
+            display: none;
+        }
+        #appointments-section .radio-group label {
+            display: inline-block;
+            padding: 12px 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s, transform 0.2s;
+            font-weight: normal;
+            font-size: 1em;
+            margin-bottom: 0;
+            color: var(--text-secondary);
+        }
+        #appointments-section .radio-group label:hover {
+            transform: translateY(-2px);
+        }
+        #appointments-section .radio-group input[type="radio"]:checked + label {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-color: var(--primary-color);
+            font-weight: bold;
+            transform: translateY(0);
+        }
+        #appointments-section .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        #appointments-section .btn-submit:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        #appointments-section .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+        #appointments-section .modal-content {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: fadeIn 0.4s ease-out;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        #appointments-section .modal-header h3 {
+            margin: 0;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        #appointments-section .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 32px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        #appointments-section .close-btn:hover {
+            color: var(--primary-color);
+        }
+        #appointments-section .btn-close-modal {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        #appointments-section .btn-close-modal:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9);}
+            to { opacity: 1; transform: scale(1);}
+        }
+
+        /* Peer Forum Page Styles */
+        #forum-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        #forum-section .forum-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        #forum-section .forum-header h3 {
+            margin: 0;
+        }
+
+        #forum-section .thread-list .card {
+            margin-bottom: 1rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #forum-section .thread-list .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        #forum-section .thread-list .card-body {
+            padding: 1.5rem;
+        }
+
+        #forum-section .thread-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-card-heading);
+            margin-bottom: 0.5rem;
+        }
+
+        #forum-section .thread-meta {
+            font-size: 0.875rem;
+            color: var(--text-card-subheading);
+        }
+
+        #forum-section .thread-tags {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        #forum-section .thread-tags .badge {
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.4em 0.8em;
+        }
+
+        #forum-section .post-view .post-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-card-heading);
+        }
+
+        #forum-section .post-view .post-meta {
+            font-size: 0.9rem;
+            color: var(--text-card-subheading);
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        #forum-section .post-view .post-content {
+            font-size: 1rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        #forum-section .comment-section .comment {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        #forum-section .comment-section .comment-meta {
+            font-size: 0.8rem;
+            color: var(--text-card-subheading);
+            margin-bottom: 0.5rem;
+        }
+
+        .moderator-badge {
+            background-color: #4A90E2;
+            color: white;
+            padding: 0.25rem 0.6rem;
+            border-radius: 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        
+        /* Modal for new post form */
+        #createPostModal {
+            display: none;
+            position: fixed;
+            z-index: 1051; /* Higher than other modals */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+        }
+
+        #createPostModal .modal-content {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            animation: fadeIn 0.4s ease-out;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        #createPostModal .modal-header h5 {
+            margin: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        #createPostModal .form-control {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+        }
+        
+        #createPostModal .btn-primary {
+            width: 100%;
+        }
+
+        /* Self-Screening Styles */
+        #screening-section .screening-container {
+            background-color: var(--bg-surface);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            max-width: 800px;
+            margin: 0 auto;
+            width: 90%;
+        }
+        
+        #screening-section .progress {
+            height: 10px;
+            margin-bottom: 2rem;
+        }
+
+        #screening-section .form-group {
+            margin-bottom: 2rem;
+        }
+
+        #screening-section .form-group h5 {
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        #screening-section .form-check {
+            /* Hide the default radio button */
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        #screening-section .form-check input[type="radio"] {
+            display: none;
+        }
+        
+        #screening-section .form-check-label {
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s ease;
+            width: 100%;
+            background-color: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        #screening-section .form-check-label::before {
+            content: '';
+            display: inline-block;
+            width: 1.25rem;
+            height: 1.25rem;
+            border-radius: 50%;
+            border: 2px solid var(--text-secondary);
+            background-color: var(--bg-card);
+            transition: all 0.2s ease;
+        }
+
+        #screening-section input[type="radio"]:checked + .form-check-label::before {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.25);
+        }
+        
+        #screening-section input[type="radio"]:checked + .form-check-label {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        #screening-section .btn-submit {
+            width: 100%;
+        }
+        
+        #screening-results {
+            text-align: center;
+        }
+        
+        #screening-results h4 {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        #screening-results .result-card {
+            background-color: var(--bg-card);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        /* Profile and History Section */
+        #profile-section {
+            background-color: var(--bg-surface);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            max-width: 900px;
+            margin: 0 auto;
+            width: 90%;
+        }
+        #profile-section .profile-container {
+            background-color: var(--bg-surface);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            max-width: 900px;
+            margin: 0 auto;
+            width: 90%;
+        }
+        #profile-section .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2rem;
+        }
+        #profile-section .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        #profile-section .profile-info h3 {
+            margin: 0;
+            font-weight: bold;
+        }
+        #profile-section .profile-info p {
+            margin: 0.25rem 0;
+            color: var(--text-secondary);
+        }
+        #profile-section .nav-tabs {
+            border-bottom: 1px solid var(--border-color);
+        }
+        #profile-section .nav-link {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        #profile-section .nav-link.active {
+            color: var(--primary-color);
+            border-color: var(--primary-color) !important;
+            background-color: var(--bg-card) !important;
+        }
+        #profile-section .tab-content {
+            padding-top: 1.5rem;
+        }
+        #profile-section .list-group-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            margin-bottom: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        /* Settings Section */
+        #settings-section .settings-container {
+            background-color: var(--bg-surface);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            max-width: 800px;
+            margin: 0 auto;
+            width: 90%;
+        }
+        .accordion-button {
+            font-weight: bold;
+            color: var(--text-primary);
+            background-color: var(--bg-card);
+        }
+        .accordion-button:not(.collapsed) {
+            color: var(--primary-color);
+            background-color: rgba(76, 175, 80, 0.1);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(76, 175, 80, 0.25);
+        }
+        .accordion-body {
+            background-color: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+        }
+        .form-label {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .form-control {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top shadow-sm d-md-block">
+    <div class="container-fluid">
+        <!-- Hamburger Icon for Mobile -->
+        <button id="sidebar-toggle" class="btn btn-outline-primary d-md-none me-3" type="button">
+            <span class="hamburger-menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </button>
+        <a class="navbar-brand fw-bold" href="#" style="color: var(--text-primary) !important;">
+            <img src="https://placehold.co/40x40/4CAF50/FFFFFF?text=MH" alt="Logo" class="me-2 rounded-circle">
+            PsycheCare
+        </a>
+        <div class="collapse navbar-collapse d-none d-md-flex justify-content-end" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item d-flex align-items-center me-3">
+                    <span class="me-2 text-primary">Light Mode</span>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="darkModeToggle">
+                        <label class="form-check-label visually-hidden" for="darkModeToggle">Dark Mode</label>
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-user-circle me-2"></i> Profile
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#">View Profile</a></li>
+                        <li><a class="dropdown-item" href="#">Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#">Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Sidebar (visible on all screens, but sticky on desktop) -->
+<div id="sidebar" class="d-flex flex-column p-4">
+    <div class="sidebar-header d-flex align-items-center justify-content-between">
+        <h4 class="fw-bold m-0 text-primary" style="color: var(--text-primary) !important;">
+             <img src="https://placehold.co/40x40/4CAF50/FFFFFF?text=MH" alt="Logo" class="me-2 rounded-circle">
+             PsycheCare
+        </h4>
+        <button id="sidebar-close" class="btn-close d-md-none"></button>
+    </div>
+    <ul class="sidebar-nav list-unstyled flex-grow-1">
+        <li class="nav-item mb-2">
+            <a href="#dashboard" class="nav-link active" data-section="dashboard" >
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+        </li>
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link" data-section="chatbot">
+                <i class="fas fa-comments"></i> Chatbot
+            </a>
+        </li>
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link" data-section="appointments">
+                <i class="fas fa-calendar-alt"></i> Appointments
+            </a>
+        </li>
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link" data-section="resources">
+                <i class="fas fa-book-open"></i> Resources
+            </a>
+        </li>
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link" data-section="forum">
+                <i class="fas fa-users"></i> Peer Forum
+            </a>
+        </li>
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link" data-section="screening">
+                <i class="fas fa-check-double"></i> Self-Screening
+            </a>
+        </li>
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link" data-section="profile">
+                <i class="fas fa-user-circle"></i> Profile & History
+            </a>
+        </li>
+    </ul>
+    
+    <!-- Settings section at the bottom -->
+    <ul class="sidebar-nav list-unstyled mt-auto">
+        <li class="nav-item mb-2">
+            <a href="#" class="nav-link" data-section="settings">
+                <i class="fas fa-cog"></i> Settings
+            </a>
+        </li>
+        <li class="nav-item mb-2">
+            <div class="d-flex align-items-center nav-link">
+                <i class="fas fa-moon"></i> 
+                <span class="ms-2 me-auto">Dark Mode</span>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="sidebarDarkModeToggle">
+                    <label class="form-check-label visually-hidden" for="sidebarDarkModeToggle">Dark Mode</label>
+                </div>
+            </div>
+        </li>
+    </ul>
+</div>
+
+<!-- Main Content Area -->
+<div id="content">
+    <div class="container" id="dashboard-section">
+        <header class="d-flex justify-content-between align-items-center mb-4 d-md-none">
+            <div>
+                <h1 class="h3 fw-bold text-dark">Welcome, Student</h1>
+                <p class="text-secondary">Take a step towards better mental wellness.</p>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle rounded-pill" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle me-2"></i> Profile
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">View Profile</a></li>
+                        <li><a class="dropdown-item" href="#">Settings</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="#">Logout</a></li>
+                    </ul>
+                </div>
+            </header>
+
+        <!-- Wellness Tip of the Day -->
+        <div class="alert alert-success alert-dismissible fade show rounded-3 mb-4" role="alert" >
+            <i class="fas fa-seedling me-2"></i> <strong>Wellness Tip:</strong> "The journey of a thousand miles begins with a single step." Take a moment for yourself today.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Quick Cards/Buttons -->
+        <div class="row g-4 mb-4">
+            <div class="col-6 col-md-3">
+                <a href="#chatbot" class="card-link" data-section="chatbot">
+                    <div class="card h-100 text-center p-3">
+                        <div class="card-body">
+                            <i class="fas fa-comments icon-lg mb-2"></i>
+                            <h5 class="card-title fw-bold">Chatbot</h5>
+                            <p class="card-text text-muted">First-Aid Support</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="#appointments" class="card-link" data-section="appointments">
+                    <div class="card h-100 text-center p-3">
+                        <div class="card-body">
+                            <i class="fas fa-calendar-alt icon-lg mb-2"></i>
+                            <h5 class="card-title fw-bold">Appointments</h5>
+                            <p class="card-text text-muted">Book a Session</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="#resources" class="card-link" data-section="resources">
+                    <div class="card h-100 text-center p-3">
+                        <div class="card-body">
+                            <i class="fas fa-book-open icon-lg mb-2"></i>
+                            <h5 class="card-title fw-bold">Resources</h5>
+                            <p class="card-text text-muted">Learn & Grow</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-md-3">
+                <a href="#forum" class="card-link" data-section="forum">
+                    <div class="card h-100 text-center p-3">
+                        <div class="card-body">
+                            <i class="fas fa-users icon-lg mb-2"></i>
+                            <h5 class="card-title fw-bold">Peer Forum</h5>
+                            <p class="card-text text-muted">Support & Share</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12">
+                <a href="#screening" class="card-link" data-section="screening">
+                    <div class="card h-100 text-center p-3">
+                        <div class="card-body">
+                            <i class="fas fa-check-double icon-lg mb-2"></i>
+                            <h5 class="card-title fw-bold">Self-Screening</h5>
+                            <p class="card-text text-muted">Early Detection & Assessment</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Progress Snapshot Section -->
+        <div class="card p-4 mb-4">
+            <h4 class="fw-bold mb-3 text-primary"><i class="fas fa-chart-bar me-2"></i> Your Progress</h4>
+            <div class="row text-center">
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 bg-light rounded-3">
+                        <p class="text-muted mb-1">Last Screening Score</p>
+                        <h2 class="fw-bold text-success">8/27</h2>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="p-3 bg-light rounded-3">
+                        <p class="text-muted mb-1">Last Visit</p>
+                        <h2 class="fw-bold text-success">2 days ago</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="d-grid mt-3">
+                <a href="#profile" class="btn btn-outline-primary rounded-pill" data-section="profile">View Full Progress History</a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- AI Chatbot Section (hidden by default) -->
+    <div class="container" id="chatbot-section" style="display: none;">
+        <div id="chatbot-container" class="d-flex flex-column h-100">
+            <h3 class="fw-bold mb-4 text-center">AI Chatbot: Your First-Aid Support</h3>
+            <div id="chat-window">
+                <!-- Chat messages will be dynamically added here -->
+                <div class="message bot-message">Hello there! I'm here to listen. How are you feeling today?</div>
+            </div>
+            <div class="quick-replies">
+                <button class="btn btn-outline-primary btn-sm rounded-pill" onclick="sendQuickReply('I feel anxious')">I feel anxious</button>
+                <button class="btn btn-outline-primary btn-sm rounded-pill" onclick="sendQuickReply('I can\'t sleep')">I can't sleep</button>
+                <button class="btn btn-outline-primary btn-sm rounded-pill" onclick="sendQuickReply('Need motivation')">Need motivation</button>
+                <button class="btn btn-outline-primary btn-sm rounded-pill" onclick="sendQuickReply('I feel stressed')">I feel stressed</button>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" class="form-control" placeholder="Type your message...">
+                <button id="send-btn" class="btn btn-primary ms-2 rounded-pill"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Booking Section (hidden by default) -->
+    <div class="container" id="appointments-section" style="display: none;">
+        <div class="appointment-container">
+            <h2>Book Your Appointment</h2>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label for="date-picker">Select a Date:</label>
+                    <input type="date" id="date-picker" class="form-control" required>
+                </div>
+                <div class="form-group" id="time-slot-group">
+                    <label for="time-select">Select a Time Slot:</label>
+                    <select id="time-select" class="form-control" required disabled>
+                        <option value="">-- First, select a date --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="counselor-select">Select a Counselor:</label>
+                    <select id="counselor-select" class="form-control" required>
+                        <option value="">-- Please choose a counselor --</option>
+                        <option value="counselor1">Dr. Priya Sharma (Stress Management)</option>
+                        <option value="counselor2">Dr. Rohan Patel (Cognitive Behavioral Therapy)</option>
+                        <option value="counselor3">Dr. Anjali Singh (Trauma Counseling)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Session Type:</label>
+                    <div class="radio-group">
+                        <input type="radio" id="session-virtual" name="session-type" value="virtual" required checked>
+                        <label for="session-virtual">Virtual Session</label>
+                        <input type="radio" id="session-physical" name="session-type" value="physical" required>
+                        <label for="session-physical">Physical Session</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reason-text">Reason for Appointment (Optional & Confidential):</label>
+                    <textarea id="reason-text" class="form-control" rows="4" placeholder="Briefly describe your concerns. This helps the counselor prepare."></textarea>
+                </div>
+                <div class="preferences-group">
+                    <div class="form-group">
+                        <label for="timezone-select">Time Zone:</label>
+                        <select id="timezone-select" class="form-control">
+                            <option value="UTC+5:30" selected>Indian Standard Time (IST)</option>
+                            <option value="UTC-5:00">Eastern Standard Time (EST)</option>
+                            <option value="UTC+0:00">Greenwich Mean Time (GMT)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="language-select">Language:</label>
+                        <select id="language-select" class="form-control">
+                            <option value="english" selected>English</option>
+                            <option value="hindi">Hindi</option>
+                            <option value="spanish">Spanish</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group-checkbox">
+                    <input type="checkbox" id="anonymous-booking">
+                    <label for="anonymous-booking">Anonymous Booking (Hide my name, counselor sees only ID)</label>
+                </div>
+                <button type="submit" class="btn-submit">Book Appointment</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Peer Forum Section (hidden by default) -->
+    <div class="container" id="forum-section" style="display: none;">
+        <div class="forum-header">
+            <h3 class="fw-bold">Peer Support Forum</h3>
+            <button class="btn btn-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#createPostModal"><i class="fas fa-plus me-2"></i>Create New Post</button>
+        </div>
+        
+        <div class="thread-list mt-4">
+            <!-- Sample Thread 1 -->
+            <a href="#" class="card-link" data-thread-id="1">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="thread-title">Struggling with Exam Stress and Burnout</h5>
+                        <div class="thread-meta text-muted">
+                            <i class="fas fa-user-circle"></i> <span class="fw-bold">Anonymous_123</span> &bull; 
+                            <i class="fas fa-clock"></i> 2 hours ago &bull;
+                            <i class="fas fa-comment"></i> 15 replies
+                        </div>
+                        <div class="thread-tags mt-2">
+                            <span class="badge bg-secondary">#Exams</span>
+                            <span class="badge bg-secondary">#Stress</span>
+                            <span class="badge bg-secondary">#Burnout</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Sample Thread 2 -->
+            <a href="#" class="card-link" data-thread-id="2">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="thread-title">Tips for Managing Social Anxiety in College</h5>
+                        <div class="thread-meta text-muted">
+                            <i class="fas fa-user-circle"></i> <span class="fw-bold">HopefulStudent</span> &bull; 
+                            <i class="fas fa-clock"></i> 1 day ago &bull;
+                            <i class="fas fa-comment"></i> 8 replies
+                        </div>
+                        <div class="thread-tags mt-2">
+                            <span class="badge bg-secondary">#Anxiety</span>
+                            <span class="badge bg-secondary">#SocialLife</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Sample Thread 3 - Moderator post -->
+            <a href="#" class="card-link" data-thread-id="3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="thread-title">A Space to Share Your Wins (Big or Small!)</h5>
+                        <div class="thread-meta text-muted">
+                            <i class="fas fa-user-circle"></i> <span class="fw-bold">Moderator</span> <span class="moderator-badge">Moderator</span> &bull; 
+                            <i class="fas fa-clock"></i> 3 days ago &bull;
+                            <i class="fas fa-comment"></i> 42 replies
+                        </div>
+                        <div class="thread-tags mt-2">
+                            <span class="badge bg-secondary">#Positivity</span>
+                            <span class="badge bg-secondary">#Motivation</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Self-Screening Section (hidden by default) -->
+    <div class="container" id="screening-section" style="display: none;">
+        <div class="screening-container">
+            <h3 class="fw-bold text-center mb-4">Self-Screening Tool</h3>
+            <p class="text-center text-muted mb-4">This tool is for educational purposes and is not a substitute for professional diagnosis. Please answer honestly.</p>
+
+            <div class="progress mb-4">
+                <div id="screening-progress" class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+
+            <form id="screening-form">
+                <div class="form-group">
+                    <h5>Over the last two weeks, how often have you been bothered by...</h5>
+                    <div class="question-group mb-4">
+                        <p class="mb-2">1. Little interest or pleasure in doing things?</p>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q1" id="q1-0" value="0" required>
+                            <label class="form-check-label" for="q1-0">Not at all</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q1" id="q1-1" value="1">
+                            <label class="form-check-label" for="q1-1">Several days</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q1" id="q1-2" value="2">
+                            <label class="form-check-label" for="q1-2">More than half the days</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q1" id="q1-3" value="3">
+                            <label class="form-check-label" for="q1-3">Nearly every day</label>
+                        </div>
+                    </div>
+                    
+                    <div class="question-group mb-4">
+                        <p class="mb-2">2. Feeling down, depressed, or hopeless?</p>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q2" id="q2-0" value="0" required>
+                            <label class="form-check-label" for="q2-0">Not at all</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q2" id="q2-1" value="1">
+                            <label class="form-check-label" for="q2-1">Several days</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q2" id="q2-2" value="2">
+                            <label class="form-check-label" for="q2-2">More than half the days</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="q2" id="q2-3" value="3">
+                            <label class="form-check-label" for="q2-3">Nearly every day</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg btn-submit rounded-pill">Submit Screening</button>
+                </div>
+            </form>
+            
+            <div id="screening-results" style="display: none;">
+                <h4 class="mb-3">Your Results</h4>
+                <div class="result-card">
+                    <p id="result-message" class="fs-5"></p>
+                    <p id="result-recommendation" class="text-muted"></p>
+                    <div class="d-grid gap-2 mt-4">
+                        <button class="btn btn-outline-primary rounded-pill" onclick="showSection('chatbot')">Talk to the AI Chatbot</button>
+                        <button class="btn btn-primary rounded-pill" onclick="showSection('appointments')">Book a Counselor Appointment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile & History Section (hidden by default) -->
+    <div class="container" id="profile-section" style="display: none;">
+        <div class="profile-container">
+            <div class="profile-header">
+                <img src="https://placehold.co/100x100/4CAF50/FFFFFF?text=JP" alt="User Avatar" class="profile-avatar">
+                <div class="profile-info">
+                    <h3 class="fw-bold">Shubhankar Paria</h3>
+                    <p>Student ID: 123456</p>
+                    <p>Enrolled since: Fall 2025</p>
+                </div>
+            </div>
+
+            <ul class="nav nav-tabs" id="profileTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="true">Screening History</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="appointments-tab" data-bs-toggle="tab" data-bs-target="#appointments" type="button" role="tab" aria-controls="appointments" aria-selected="false">Appointments</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="resources-tab" data-bs-toggle="tab" data-bs-target="#resources" type="button" role="tab" aria-controls="resources" aria-selected="false">Saved Resources</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="history" role="tabpanel" aria-labelledby="history-tab">
+                    <h5 class="fw-bold mb-3">Past Screening Results</h5>
+                    <div class="list-group">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">PHQ-9 Assessment</h6>
+                                <small class="text-muted">Date: Sep 15, 2025</small>
+                            </div>
+                            <span class="badge bg-success rounded-pill">Score: 8/27</span>
+                        </div>
+                         <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">GAD-7 Assessment</h6>
+                                <small class="text-muted">Date: Aug 28, 2025</small>
+                            </div>
+                            <span class="badge bg-warning text-dark rounded-pill">Score: 12/21</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="appointments" role="tabpanel" aria-labelledby="appointments-tab">
+                    <h5 class="fw-bold mb-3">Your Appointments</h5>
+                    <div class="list-group">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">Upcoming Session with Dr. Priya Sharma</h6>
+                                <small class="text-muted">Date: Oct 5, 2025 | Time: 11:00 AM</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">Virtual</span>
+                        </div>
+                         <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">Past Session with Dr. Rohan Patel</h6>
+                                <small class="text-muted">Date: Sep 1, 2025 | Time: 02:00 PM</small>
+                            </div>
+                            <span class="badge bg-secondary rounded-pill">Physical</span>
+                        </div>
+                    </div>
+                </div>
+                 <div class="tab-pane fade" id="resources" role="tabpanel" aria-labelledby="resources-tab">
+                    <h5 class="fw-bold mb-3">Saved Resources</h5>
+                    <div class="list-group">
+                        <div class="list-group-item">
+                            <h6 class="mb-1">"Mindfulness for Students" (Video)</h6>
+                            <p class="mb-1 text-muted">A 10-minute guide to daily meditation.</p>
+                        </div>
+                        <div class="list-group-item">
+                            <h6 class="mb-1">"Effective Time Management" (Article)</h6>
+                            <p class="mb-1 text-muted">Strategies to reduce academic stress.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Section (hidden by default) -->
+    <div class="container" id="settings-section" style="display: none;">
+        <div class="settings-container">
+            <h3 class="fw-bold text-center mb-4">Settings</h3>
+            
+            <div class="accordion" id="settingsAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                            Account Settings
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#settingsAccordion">
+                        <div class="accordion-body">
+                            <!-- Change Password Form -->
+                            <form id="changePasswordForm">
+                                <h6 class="fw-bold text-primary mb-3">Change Password</h6>
+                                <div class="mb-3">
+                                    <label for="currentPassword" class="form-label">Current Password</label>
+                                    <input type="password" class="form-control" id="currentPassword" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newPassword" class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="newPassword" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="confirmPassword" required>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">Save Password</button>
+                                </div>
+                            </form>
+                            <hr class="my-4">
+                            <!-- Update Profile Info Form -->
+                            <form id="updateProfileForm">
+                                <h6 class="fw-bold text-primary mb-3">Update Profile Information</h6>
+                                <div class="mb-3">
+                                    <label for="profileName" class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="profileName" value="Your Name">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="studentId" class="form-label">Student ID</label>
+                                    <input type="text" class="form-control" id="studentId" value="123456" disabled>
+                                </div>
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">Save Profile</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            Notification Settings
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#settingsAccordion">
+                        <div class="accordion-body">
+                            <h6 class="fw-bold text-primary mb-3">Notifications</h6>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+                                <label class="form-check-label" for="emailNotifications">Email Notifications</label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="pushNotifications">
+                                <label class="form-check-label" for="pushNotifications">Push Notifications</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            Privacy Settings
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#settingsAccordion">
+                        <div class="accordion-body">
+                             <h6 class="fw-bold text-primary mb-3">Privacy</h6>
+                             <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="dataSharing">
+                                <label class="form-check-label" for="dataSharing">Share Anonymized Data with University</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Emergency Support Floating Button -->
+<button class="btn btn-danger btn-lg rounded-circle shadow-lg" style="position: fixed; bottom: 80px; right: 20px; width: 60px; height: 60px; z-index: 1000;" data-bs-toggle="modal" data-bs-target="#emergencyModal">
+    <i class="fas fa-ambulance"></i>
+</button>
+
+<!-- Mobile Bottom Navigation Bar (visible only on mobile) -->
+<nav class="bottom-bar d-md-none d-lg-none">
+    <div class="d-flex justify-content-around py-2">
+        <a href="#dashboard" class="nav-link active" data-section="dashboard">
+            <i class="fas fa-home fs-4"></i>
+            <span>Home</span>
+        </a>
+        <a href="#chatbot" class="nav-link" data-section="chatbot">
+            <i class="fas fa-comments fs-4"></i>
+            <span>Chatbot</span>
+        </a>
+        <a href="#appointments" class="nav-link" data-section="appointments">
+            <i class="fas fa-calendar-alt fs-4"></i>
+            <span>Appointments</span>
+        </a>
+        <a href="#settings" class="nav-link" data-section="settings">
+            <i class="fas fa-cog fs-4"></i>
+            <span>Settings</span>
+        </a>
+    </div>
+</nav>
+
+<!-- Appointment Confirmation Modal -->
+<div id="confirmation-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <div class="modal-header">
+            <h3>Appointment Confirmed! 🎉</h3>
+        </div>
+        <p id="confirmation-text"></p>
+        <button class="btn-close-modal">Close</button>
+    </div>
+</div>
+
+<!-- Create New Post Modal -->
+<div class="modal fade" id="createPostModal" tabindex="-1" aria-labelledby="createPostModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createPostModalLabel">Create a New Post</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="newPostForm">
+                    <div class="mb-3">
+                        <label for="postTitle" class="form-label">Post Title</label>
+                        <input type="text" class="form-control" id="postTitle" required placeholder="A clear and concise title...">
+                    </div>
+                    <div class="mb-3">
+                        <label for="postTags" class="form-label">Tags (e.g., #Stress #Exams)</label>
+                        <input type="text" class="form-control" id="postTags" placeholder="Separate tags with spaces...">
+                    </div>
+                    <div class="mb-3">
+                        <label for="postContent" class="form-label">Your Post</label>
+                        <textarea class="form-control" id="postContent" rows="5" required placeholder="Share your thoughts or ask a question..."></textarea>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="postAnonymous">
+                        <label class="form-check-label" for="postAnonymous">
+                            Post Anonymously (Your username will be hidden)
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Post</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Emergency Modal -->
+<div class="modal fade" id="emergencyModal" tabindex="-1" aria-labelledby="emergencyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="emergencyModalLabel">Emergency Help</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p>If you are in immediate distress, please reach out for help.</p>
+                <div class="d-grid gap-2">
+                    <a href="tel:911" class="btn btn-danger btn-lg"><i class="fas fa-phone me-2"></i> Call National Helpline</a>
+                    <a href="tel:1234567890" class="btn btn-outline-secondary btn-lg"><i class="fas fa-building me-2"></i> College Emergency Contact</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-HwwjE2PqfXh4f4gYF6z4R6f6P5d5R5t5y5j5j5j5j5j5j5j5j5j5j5j5j5j5j5j5j5j5j" crossorigin="anonymous"></script>
+
+<!-- Firebase JS SDKs -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+
+    setLogLevel('Debug');
+
+    // These variables are provided by the canvas environment
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    if (Object.keys(firebaseConfig).length > 0) {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Firebase authentication
+        async function authenticate() {
+            try {
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                    console.log("Firebase signed in with custom token.");
+                } else {
+                    await signInAnonymously(auth);
+                    console.log("Firebase signed in anonymously.");
+                }
+            } catch (error) {
+                console.error("Firebase authentication error:", error);
+            }
+        }
+        authenticate();
+    } else {
+        console.warn("Firebase config is not available. Firestore functionality will be disabled.");
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Sidebar Toggle Logic
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const sidebarClose = document.getElementById('sidebar-close');
+        const hamburgerMenu = document.querySelector('.hamburger-menu');
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.add('active');
+            hamburgerMenu.classList.add('active');
+        });
+
+        sidebarClose.addEventListener('click', () => {
+            sidebar.classList.remove('active');
+            hamburgerMenu.classList.remove('active');
+        });
+
+        // Close sidebar on main content click (mobile)
+        document.getElementById('content').addEventListener('click', () => {
+            if (sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                hamburgerMenu.classList.remove('active');
+            }
+        });
+
+        // Dark/Light Mode Toggle Logic
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const sidebarDarkModeToggle = document.getElementById('sidebarDarkModeToggle');
+        
+        function applyTheme(isDark) {
+            document.body.classList.toggle('dark-mode', isDark);
+            darkModeToggle.checked = isDark;
+            sidebarDarkModeToggle.checked = isDark;
+            localStorage.setItem('darkMode', isDark);
+        }
+
+        const savedTheme = localStorage.getItem('darkMode');
+        if (savedTheme) {
+            applyTheme(savedTheme === 'true');
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            // Check for OS preference
+            applyTheme(true);
+        }
+
+        darkModeToggle.addEventListener('change', (e) => applyTheme(e.target.checked));
+        sidebarDarkModeToggle.addEventListener('change', (e) => applyTheme(e.target.checked));
+
+        // Dynamically update the wellness tip
+        const wellnessTips = [
+            "Take a moment to breathe deeply. Inhale for 4 seconds, hold for 4, and exhale for 6.",
+            "Write down three things you are grateful for today.",
+            "Go for a short walk. Fresh air can do wonders for your mind.",
+            "Limit your screen time before bed to improve your sleep quality."
+        ];
+        const tipElement = document.querySelector('.alert strong');
+        if (tipElement) {
+            tipElement.textContent = "Wellness Tip: " + wellnessTips[Math.floor(Math.random() * wellnessTips.length)];
+        }
+
+        // --- SECTION SWITCHING LOGIC ---
+        const sections = {
+            'dashboard': document.getElementById('dashboard-section'),
+            'chatbot': document.getElementById('chatbot-section'),
+            'appointments': document.getElementById('appointments-section'), 
+            'forum': document.getElementById('forum-section'),
+            'screening': document.getElementById('screening-section'),
+            'profile': document.getElementById('profile-section'),
+            'settings': document.getElementById('settings-section'),
+            'resources': null,
+        };
+        const navLinks = document.querySelectorAll('.nav-link[data-section]');
+
+        function showSection(sectionId) {
+            for (const id in sections) {
+                if (sections[id]) {
+                    sections[id].style.display = 'none';
+                }
+            }
+            if (sections[sectionId]) {
+                sections[sectionId].style.display = 'block';
+            }
+            
+            // Update active state of nav links
+            navLinks.forEach(link => {
+                if (link.dataset.section === sectionId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            // Close sidebar on section switch in mobile view
+            if (window.innerWidth < 768) {
+                sidebar.classList.remove('active');
+                hamburgerMenu.classList.remove('active');
+            }
+        }
+
+        // Initialize with dashboard section visible
+        showSection('dashboard');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const sectionId = e.currentTarget.dataset.section;
+                showSection(sectionId);
+            });
+        });
+        
+        // --- APPOINTMENT BOOKING LOGIC ---
+        const bookingForm = document.getElementById('bookingForm');
+        const datePicker = document.getElementById('date-picker');
+        const timeSelect = document.getElementById('time-select');
+        const counselorSelect = document.getElementById('counselor-select');
+        const reasonText = document.getElementById('reason-text');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const confirmationText = document.getElementById('confirmation-text');
+        const closeButtons = document.querySelectorAll('.close-btn, .btn-close-modal');
+        const anonymousBookingCheckbox = document.getElementById('anonymous-booking');
+
+        const availableSlots = {
+            '2025-09-18': ['10:00 AM', '11:30 AM', '02:00 PM'],
+            '2025-09-19': ['09:00 AM', '10:30 AM', '03:00 PM'],
+            '2025-09-22': ['11:00 AM', '01:00 PM', '04:00 PM']
+        };
+
+        datePicker.addEventListener('change', (event) => {
+            const selectedDate = event.target.value;
+            const slots = availableSlots[selectedDate] || [];
+
+            timeSelect.innerHTML = '<option value="">-- Select a time --</option>';
+
+            if (slots.length > 0) {
+                timeSelect.disabled = false;
+                slots.forEach(time => {
+                    const option = document.createElement('option');
+                    option.value = time;
+                    option.textContent = time;
+                    timeSelect.appendChild(option);
+                });
+            } else {
+                timeSelect.disabled = true;
+                timeSelect.innerHTML = '<option value="">No slots available for this date</option>';
+            }
+        });
+
+        bookingForm.addEventListener('submit', (event) => {
+            event.preventDefault(); 
+            const selectedDate = datePicker.value;
+            const selectedTime = timeSelect.value;
+            const selectedCounselor = counselorSelect.options[counselorSelect.selectedIndex].text;
+            const sessionType = document.querySelector('input[name="session-type"]:checked').value;
+            const reasonForAppointment = reasonText.value;
+            const isAnonymous = anonymousBookingCheckbox.checked;
+
+            if (!selectedDate || !selectedTime || !counselorSelect.value) {
+                // Using a custom modal instead of alert()
+                const modal = document.createElement('div');
+                modal.classList.add('modal-backdrop');
+                modal.innerHTML = `
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Error</h5>
+                                <button type="button" class="btn-close" aria-label="Close" onclick="this.closest('.modal-backdrop').remove();"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Please select a date, time, and counselor to proceed.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" onclick="this.closest('.modal-backdrop').remove();">OK</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                return;
+            }
+
+            console.log('Booking data sent to server:', {
+                date: selectedDate,
+                time: selectedTime,
+                counselor: selectedCounselor,
+                sessionType: sessionType,
+                reason: reasonForAppointment,
+                anonymous: isAnonymous
+            });
+
+            let confirmationMessage = '';
+            if (isAnonymous) {
+                confirmationMessage = `Your anonymous appointment has been successfully scheduled for **${selectedDate}** at **${selectedTime}**. Session type: **${sessionType}**.`;
+            } else {
+                confirmationMessage = `Your **${sessionType}** appointment with **${selectedCounselor}** on **${selectedDate}** at **${selectedTime}** has been successfully booked.`;
+            }
+            confirmationText.innerHTML = confirmationMessage;
+            
+            confirmationModal.style.display = 'flex';
+            bookingForm.reset();
+            timeSelect.disabled = true;
+            timeSelect.innerHTML = '<option value="">-- First, select a date --</option>';
+        });
+
+        closeButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                confirmationModal.style.display = 'none';
+            });
+        });
+
+        window.addEventListener('click', (event) => {
+            if (event.target === confirmationModal) {
+                confirmationModal.style.display = 'none';
+            }
+        });
+
+        const today = new Date().toISOString().split('T')[0];
+        datePicker.setAttribute('min', today);
+
+        // --- CHATBOT LOGIC (Placeholder) ---
+        const chatWindow = document.getElementById('chat-window');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const quickRepliesContainer = document.querySelector('.quick-replies');
+
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+            messageDiv.textContent = text;
+            chatWindow.appendChild(messageDiv);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function getBotResponse(userMessage) {
+            let response = "I'm not sure how to respond to that. Please try another phrase or a quick reply.";
+            const lowerCaseMessage = userMessage.toLowerCase();
+
+            if (lowerCaseMessage.includes("anxious")) {
+                response = "Anxiety can be tough. Try a simple breathing exercise: Inhale slowly for 4 seconds, hold for 4, and exhale for 6.";
+            } else if (lowerCaseMessage.includes("sleep")) {
+                response = "Sleep is so important for mental health. Try to avoid screens for an hour before bed and create a relaxing routine.";
+            } else if (lowerCaseMessage.includes("motivation")) {
+                response = "It's okay to feel unmotivated sometimes. Start with a small, manageable task to build momentum.";
+            } else if (lowerCaseMessage.includes("stressed")) {
+                response = "Feeling stressed is a normal reaction. Try to identify the source of your stress and break down the problem into smaller, manageable parts.";
+            } else {
+                return response;
+            }
+
+            setTimeout(() => {
+                const followUpResponse = "I hope that helps. If you'd like to talk to a professional, you can book a confidential appointment.";
+                addMessage(followUpResponse, 'bot');
+                const bookBtn = document.createElement('button');
+                bookBtn.textContent = "Book an Appointment";
+                bookBtn.classList.add('btn', 'btn-outline-primary', 'mt-2', 'rounded-pill');
+                bookBtn.onclick = () => showSection('appointments');
+                const buttonContainer = document.createElement('div');
+                buttonContainer.classList.add('d-flex', 'justify-content-center', 'mt-3');
+                buttonContainer.appendChild(bookBtn);
+                chatWindow.appendChild(buttonContainer);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+            }, 1000);
+
+            return response;
+        }
+
+        function sendMessage() {
+            const userMessage = chatInput.value.trim();
+            if (userMessage === '') return;
+
+            addMessage(userMessage, 'user');
+            chatInput.value = '';
+
+            setTimeout(() => {
+                const botResponse = getBotResponse(userMessage);
+                addMessage(botResponse, 'bot');
+            }, 500);
+        }
+
+        function sendQuickReply(replyText) {
+            addMessage(replyText, 'user');
+
+            setTimeout(() => {
+                const botResponse = getBotResponse(replyText);
+                addMessage(botResponse, 'bot');
+            }, 500);
+        }
+
+        sendBtn.addEventListener('click', sendMessage);
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        quickRepliesContainer.querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                sendQuickReply(e.target.textContent);
+            });
+        });
+
+        // --- SELF-SCREENING LOGIC ---
+        const screeningForm = document.getElementById('screening-form');
+        const screeningResults = document.getElementById('screening-results');
+        const screeningProgressBar = document.getElementById('screening-progress');
+        const resultMessage = document.getElementById('result-message');
+        const resultRecommendation = document.getElementById('result-recommendation');
+        const totalQuestions = document.querySelectorAll('#screening-form .question-group').length;
+        
+        screeningForm.addEventListener('change', () => {
+            const answeredQuestions = screeningForm.querySelectorAll('input[type="radio"]:checked').length;
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            screeningProgressBar.style.width = progress + '%';
+            screeningProgressBar.setAttribute('aria-valuenow', progress);
+        });
+
+        screeningForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            let totalScore = 0;
+            const answers = screeningForm.querySelectorAll('input[type="radio"]:checked');
+            
+            if (answers.length !== totalQuestions) {
+                // Using a custom modal instead of alert()
+                const modal = document.createElement('div');
+                modal.classList.add('modal-backdrop');
+                modal.innerHTML = `
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Warning</h5>
+                                <button type="button" class="btn-close" aria-label="Close" onclick="this.closest('.modal-backdrop').remove();"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>Please answer all questions before submitting.</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" onclick="this.closest('.modal-backdrop').remove();">OK</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                return;
+            }
+
+            answers.forEach(answer => {
+                totalScore += parseInt(answer.value);
+            });
+
+            let message = '';
+            let recommendation = '';
+
+            if (totalScore <= 4) {
+                message = 'Low Risk. It seems you are doing well!';
+                recommendation = 'Continue practicing good mental hygiene. Explore our resources to stay on track.';
+            } else if (totalScore <= 9) {
+                message = 'Moderate Risk. You might be experiencing some stress or anxiety.';
+                recommendation = 'Consider talking to our AI chatbot or sharing your feelings in the peer forum.';
+            } else {
+                message = 'High Risk. It is important to seek support.';
+                recommendation = 'We strongly recommend booking an appointment with a professional counselor immediately.';
+            }
+
+            resultMessage.textContent = message;
+            resultRecommendation.textContent = recommendation;
+            screeningForm.style.display = 'none';
+            screeningResults.style.display = 'block';
+        });
+
+        // --- PROFILE & HISTORY LOGIC ---
+        const profileTabs = document.getElementById('profileTabs');
+        if (profileTabs) {
+            profileTabs.addEventListener('click', (e) => {
+                const target = e.target.closest('.nav-link');
+                if (target) {
+                    const tabId = target.getAttribute('id');
+                    const tabContentId = target.getAttribute('data-bs-target').substring(1);
+                    
+                    document.querySelectorAll('#profileTabs .nav-link').forEach(link => link.classList.remove('active'));
+                    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('show', 'active'));
+
+                    target.classList.add('active');
+                    document.getElementById(tabContentId).classList.add('show', 'active');
+                }
+            });
+        }
+
+        // Dummy data for Profile & History section
+        const screeningHistoryData = [
+            { date: 'Sep 15, 2025', score: 8, total: 27, type: 'PHQ-9 Assessment', result: 'Moderate' },
+            { date: 'Aug 28, 2025', score: 12, total: 21, type: 'GAD-7 Assessment', result: 'High' }
+        ];
+
+        const appointmentHistoryData = [
+            { date: 'Oct 5, 2025', time: '11:00 AM', counselor: 'Dr. Priya Sharma', type: 'Virtual' },
+            { date: 'Sep 1, 2025', time: '02:00 PM', counselor: 'Dr. Rohan Patel', type: 'Physical' }
+        ];
+
+        const savedResourcesData = [
+            { title: '"Mindfulness for Students" (Video)', description: 'A 10-minute guide to daily meditation.' },
+            { title: '"Effective Time Management" (Article)', description: 'Strategies to reduce academic stress.' }
+        ];
+
+        function renderScreeningHistory() {
+            const historyList = document.getElementById('history').querySelector('.list-group');
+            historyList.innerHTML = '';
+            screeningHistoryData.forEach(item => {
+                const badgeClass = item.result === 'High' ? 'bg-danger' : (item.result === 'Moderate' ? 'bg-warning text-dark' : 'bg-success');
+                const html = `
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${item.type}</h6>
+                            <small class="text-muted">Date: ${item.date}</small>
+                        </div>
+                        <span class="badge ${badgeClass} rounded-pill">Score: ${item.score}/${item.total}</span>
+                    </div>
+                `;
+                historyList.innerHTML += html;
+            });
+        }
+        
+        function renderAppointmentHistory() {
+            const appointmentList = document.getElementById('appointments').querySelector('.list-group');
+            appointmentList.innerHTML = '';
+            appointmentHistoryData.forEach(item => {
+                const badgeClass = item.type === 'Virtual' ? 'bg-primary' : 'bg-secondary';
+                const html = `
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">${item.type} Session with ${item.counselor}</h6>
+                            <small class="text-muted">Date: ${item.date} | Time: ${item.time}</small>
+                        </div>
+                        <span class="badge ${badgeClass} rounded-pill">${item.type}</span>
+                    </div>
+                `;
+                appointmentList.innerHTML += html;
+            });
+        }
+        
+        function renderSavedResources() {
+             const resourcesList = document.getElementById('resources').querySelector('.list-group');
+            resourcesList.innerHTML = '';
+            savedResourcesData.forEach(item => {
+                const html = `
+                    <div class="list-group-item">
+                        <h6 class="mb-1">${item.title}</h6>
+                        <p class="mb-1 text-muted">${item.description}</p>
+                    </div>
+                `;
+                resourcesList.innerHTML += html;
+            });
+        }
+
+        // Initial render for profile tabs
+        if (sections['profile']) {
+            renderScreeningHistory();
+            renderAppointmentHistory();
+            renderSavedResources();
+        }
+
+        // --- SETTINGS LOGIC ---
+        const changePasswordForm = document.getElementById('changePasswordForm');
+        changePasswordForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                alert("New passwords do not match.");
+                return;
+            }
+            if (newPassword.length < 6) {
+                alert("Password must be at least 6 characters long.");
+                return;
+            }
+
+            console.log('Password change requested. Current:', currentPassword, 'New:', newPassword);
+            changePasswordForm.reset();
+            alert("Password has been changed successfully (simulated).");
+        });
+
+        const updateProfileForm = document.getElementById('updateProfileForm');
+        updateProfileForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const profileName = document.getElementById('profileName').value;
+            console.log('Profile update requested. New name:', profileName);
+            alert("Profile information has been updated successfully (simulated).");
+        });
+    });
+</script>
+
+</body>
+</html>
